@@ -90,4 +90,4 @@ jobs:
           python-version: "3.12"
       - run: pip install -r requirements-test.txt
       - run: ruff check .
-      - run: python -m pytest -q . ../scripts/dev/test_minio_sync.py
+      - run: python -m pytest -q . ../scripts/dev/test_minio_sync.py ../scripts/dev/test_normalize_pgdump.py

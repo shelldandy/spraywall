@@ -25,7 +25,7 @@ if [[ ! -f .env ]]; then
 fi
 
 ( cd web && mise exec -- npm ci )
-mise exec -- uv venv --clear worker/.venv --python 3.12
+mise exec -- uv venv --clear worker/.venv --python "$(mise which python)"
 mise exec -- uv pip install --python worker/.venv/bin/python -r worker/requirements-test.txt
 $COMPOSE up -d --build --wait
 scripts/dev/seed.sh
