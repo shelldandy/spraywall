@@ -5,6 +5,7 @@ AI-assisted spray wall route setting and climbing app.
 ## Prerequisites
 
 - Docker with the Compose plugin
+- GNU Make
 - [mise](https://mise.jdx.dev/) (for the pinned development toolchain)
 
 ## Self-Hosting
@@ -81,7 +82,7 @@ cd spraywall
 make setup
 ```
 
-`make setup` installs the versions pinned in `mise.toml`, creates `.env` from `.env.example` if needed, installs web and worker dependencies, starts Docker services, and restores the shared test fixture. To launch the web app in another terminal, run `make web`.
+`make setup` installs the versions pinned in `mise.toml`, creates `.env` from `.env.example` if needed, installs web and worker dependencies, starts Docker services, and restores the shared test fixture. Host Make targets run their tools through `mise exec`, so shell activation is not required. To launch the web app in another terminal, run `make web`.
 
 Use `make up` to start the backend stack in the background (`make dev` runs it in the foreground). `make seed` replaces the current database and MinIO bucket contents with the committed fixture; `make setup` also runs it. Run `make snapshot` first if you need to keep existing dev data: it refreshes the fixture from the running stack after saving an unsanitized local backup under the gitignored `.snapshots/` directory.
 

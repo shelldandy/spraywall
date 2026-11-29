@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import tempfile
+from collections.abc import Iterable
 from pathlib import Path, PurePosixPath
 
 import boto3
@@ -72,8 +73,23 @@ def object_keys(client, bucket: str):
             yield item["Key"]
 
 
-def dump(directory: Path) -> None:
-    client, bucket = client_and_bucket()
+def fixture_keys(path: Path) -> list[str]:
+    keys = json.loads(path.read_text())
+    if not isinstance(keys, list) or not keys:
+        raise ValueError("Fixture key file must contain a nonempty JSON array")
+    for key in keys:
+        if (
+            not isinstance(key, str)
+            or key.endswith("/")
+            or len(PurePosixPath(key).parts) < 3
+            or not key.startswith("walls/")
+        ):
+            raise ValueError(f"Fixture key is not a wall image: {key!r}")
+        local_path(ROOT_DIR, key)
+    return sorted(set(keys))
+
+
+def write_dump(client, bucket: str, directory: Path, keys: Iterable[str]) -> None:
     if directory.is_symlink():
         raise ValueError(f"Refusing to replace symlink dump directory: {directory}")
     directory = directory.resolve()
@@ -88,7 +104,7 @@ def dump(directory: Path) -> None:
         staging.mkdir()
         content_types: dict[str, str] = {}
         count = 0
-        for key in object_keys(client, bucket):
+        for key in sorted(keys):
             destination = local_path(staging, key)
             destination.parent.mkdir(parents=True, exist_ok=True)
             client.download_file(bucket, key, str(destination))
@@ -97,8 +113,9 @@ def dump(directory: Path) -> None:
                 content_types[key] = content_type
             count += 1
         if count == 0:
-            raise ValueError(f"MinIO bucket {bucket!r} is empty; refusing to write an empty fixture")
-        (staging / MANIFEST).write_text(json.dumps({"content_types": dict(sorted(content_types.items()))}, indent=2) + "\n")
+            raise ValueError(f"MinIO bucket {bucket!r} is empty; refusing to write an empty dump")
+        manifest = {"content_types": dict(sorted(content_types.items()))}
+        (staging / MANIFEST).write_text(json.dumps(manifest, indent=2) + "\n")
 
         old_directory = directory.with_name(f".{directory.name}.old")
         if old_directory.exists():
@@ -114,6 +131,17 @@ def dump(directory: Path) -> None:
         if old_directory.exists():
             shutil.rmtree(old_directory)
     print(f"Dumped {count} objects from bucket {bucket!r} to {directory}")
+
+
+def backup(directory: Path) -> None:
+    client, bucket = client_and_bucket()
+    write_dump(client, bucket, directory, object_keys(client, bucket))
+
+
+def dump(directory: Path, keys_file: Path) -> None:
+    keys = fixture_keys(keys_file)
+    client, bucket = client_and_bucket()
+    write_dump(client, bucket, directory, keys)
 
 
 def ensure_bucket(client, bucket: str) -> None:
@@ -168,10 +196,20 @@ def restore(directory: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("dump", "restore"))
+    parser.add_argument("mode", choices=("backup", "dump", "restore"))
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--keys-file", type=Path)
     args = parser.parse_args()
-    (dump if args.mode == "dump" else restore)(args.directory)
+    if args.mode == "dump":
+        if args.keys_file is None:
+            parser.error("dump requires --keys-file")
+        dump(args.directory, args.keys_file)
+    elif args.keys_file is not None:
+        parser.error("--keys-file is only valid with dump")
+    elif args.mode == "backup":
+        backup(args.directory)
+    else:
+        restore(args.directory)
 
 
 if __name__ == "__main__":
