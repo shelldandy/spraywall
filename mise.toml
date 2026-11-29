@@ -1,0 +1,7 @@
+[tools]
+go = "1.26.11"
+node = "24.22.3"
+python = "3.12.16"
+uv = "0.13.10"
+ruff = "0.17.6"
+"aqua:golangci/golangci-lint" = "2.15.0"
