@@ -2,6 +2,8 @@
 
 AI-assisted spray wall route setting and climbing app.
 
+![Spraywall desktop climb view with highlighted holds alongside mobile walls, logbook, and stats screens](docs/screenshots/showcase.png)
+
 ## Prerequisites
 
 - Docker with the Compose plugin
@@ -88,6 +90,16 @@ Use `make up` to start the backend stack in the background (`make dev` runs it i
 
 The fixture login password is `spraywall` for all accounts: `admin@spraywall.test`, `user2@spraywall.test`, `user3@spraywall.test`, `user4@spraywall.test`, and `user5@spraywall.test`.
 
+### App screenshots
+
+With the seeded development stack running, install Playwright's Chromium browser once:
+
+```bash
+cd web && npx playwright install chromium
+```
+
+Then run `make screenshots` to capture the live app and regenerate `docs/screenshots/showcase.png`. It uses the existing development API and fixture; it does **not** seed or reset data. `make seed` (also run by `make setup`) replaces the local database and MinIO contents. Raw captures stay under the ignored `web/test-results/` directory.
+
 The app is a mobile-first PWA. Open it on your phone and use "Add to Home Screen" to install it.
 It caches the app shell, wall images and recently viewed data for offline browsing; changes need a connection.
 
@@ -145,6 +157,7 @@ Climbers can add YouTube, Instagram, TikTok, and Immich video links to climbs. I
 | `make up`       | Start backend services in the background         |
 | `make dev`      | Start backend services in the foreground         |
 | `make web`      | Start the web app (Vite) dev server              |
+| `make screenshots` | Regenerate the README screenshot montage       |
 | `make seed`     | Reset database and MinIO files to the test fixture |
 | `make snapshot` | Back up local data and refresh the sanitized fixture |
 | `make migrate`  | Run database migrations                          |
