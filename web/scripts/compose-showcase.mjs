@@ -43,10 +43,8 @@ function pageMarkup(images) {
 * { box-sizing: border-box; }
 html, body { margin: 0; width: 1860px; height: 1370px; overflow: hidden; background: transparent; }
 .canvas { position: relative; width: 1860px; height: 1370px; overflow: hidden; }
-.desktop { position: absolute; z-index: 1; top: 30px; left: 40px; width: 1550px; margin: 0; }
-.desktop img { display: block; width: 100%; height: auto; }
-.phone { position: absolute; z-index: 2; width: 294px; margin: 0; }
-.phone img { display: block; width: 100%; height: auto; }
+.desktop { position: absolute; z-index: 1; top: 30px; left: 40px; width: 1550px; margin: 0; border-radius: 18px; }
+.phone { position: absolute; z-index: 2; width: 294px; margin: 0; border-radius: 28px; }
 .phone-0 { top: 640px; left: 890px; }
 .phone-1 { top: 690px; left: 1195px; }
 .phone-2 { top: 640px; left: 1500px; }
