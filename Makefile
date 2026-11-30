@@ -1,4 +1,4 @@
-.PHONY: setup up seed snapshot dev prod migrate sqlc web web-tailscale lint test clean
+.PHONY: setup up seed snapshot dev prod migrate sqlc web web-tailscale screenshots lint test clean
 
 setup:
 	scripts/dev/setup.sh
@@ -26,6 +26,9 @@ sqlc:
 
 web:
 	cd web && mise exec -- npm run dev -- --host
+
+screenshots:
+	cd web && mise exec -- npm run screenshots
 
 # Expose the dev server over HTTPS on the tailnet (camera needs a secure context).
 # Disable with: tailscale serve --https=443 off

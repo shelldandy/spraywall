@@ -9,6 +9,7 @@
     "icons": "bash scripts/generate-icons.sh",
     "lint": "oxlint",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "screenshots": "playwright test -c playwright.config.mjs && node scripts/compose-showcase.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -24,6 +25,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
