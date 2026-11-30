@@ -100,8 +100,6 @@ h3 {
 
 .eyebrow,
 .hero-note,
-.art-heading,
-.hero-art figcaption,
 .role-chips,
 .mobile-label,
 .logbook-stamp,
@@ -311,81 +309,6 @@ h3 {
   line-height: 1.6;
 }
 
-.hero-art {
-  position: relative;
-  border: var(--line);
-  box-shadow: 8px 8px 0 var(--ink);
-  transform: rotate(2deg);
-  background: var(--paper);
-}
-
-.art-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 42px;
-  padding: 8px 16px;
-  border-bottom: var(--line);
-  background: var(--cyan);
-  font-size: .6875rem;
-  font-weight: 700;
-  letter-spacing: .045em;
-}
-
-.art-heading > :last-child {
-  font-size: 1.5rem;
-  line-height: 1;
-}
-
-.wall-illustration {
-  width: 100%;
-}
-
-.art-sticker {
-  position: absolute;
-  bottom: 69px;
-  right: -23px;
-  display: grid;
-  align-content: center;
-  width: 112px;
-  height: 112px;
-  border: var(--line);
-  border-radius: 50%;
-  box-shadow: 4px 4px 0 var(--ink);
-  background: var(--pink);
-  transform: rotate(10deg);
-  font-size: 1.1rem;
-  font-weight: 900;
-  line-height: .95;
-  letter-spacing: -.04em;
-  text-align: center;
-}
-
-.hero-art figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 40px;
-  padding: 10px 14px;
-  border-top: var(--line);
-  font-size: .5625rem;
-  font-weight: 700;
-}
-
-.route-key {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-}
-
-.key-line {
-  width: 20px;
-  border-top: 2px dashed var(--ink);
-}
-
 .proof-strip {
   border-block: var(--line);
   background: var(--yellow);
@@ -405,10 +328,6 @@ h3 {
 
 .strip-star {
   font-size: 1.6rem;
-}
-
-.app-preview {
-  padding-block: 64px;
 }
 
 .section-heading {
@@ -839,8 +758,6 @@ h3 {
   .hero-actions { gap: 18px; }
   .self-host-grid { gap: 60px; }
   .feature-card { padding: 28px; }
-  .art-sticker { right: -16px; width: 92px; height: 92px; font-size: .9375rem; }
-  .art-caption { display: none; }
   .detection-doodle { gap: 18px; }
 }
 
@@ -850,8 +767,6 @@ h3 {
   .hero-copy { max-width: 680px; }
   .hero-description { max-width: 550px; }
   .hero-art { width: min(100% - 20px, 560px); margin: 0 auto; }
-  .art-caption { display: inline; }
-  .art-sticker { right: -20px; width: 112px; height: 112px; font-size: 1.1rem; }
   .section-space { padding-block: 72px; }
   .features { padding-top: 0; }
   .workflow-grid li { padding: 24px 22px 30px; }
@@ -903,11 +818,7 @@ h3 {
   .hero-description { margin-top: 26px; font-size: 1rem; }
   .hero-actions { align-items: flex-start; gap: 16px; margin-top: 26px; }
   .hero-note { margin-top: 22px; }
-  .hero-art { width: calc(100% - 12px); transform: rotate(1deg); }
-  .art-heading { padding: 8px 10px; font-size: .5625rem; }
-  .art-sticker { right: -12px; bottom: 57px; width: 78px; height: 78px; font-size: .8125rem; }
-  .hero-art figcaption { padding-inline: 10px; font-size: .5rem; gap: 6px; }
-  .art-caption { display: none; }
+  .hero-art { width: calc(100% - 12px); }
   .proof-inner { flex-wrap: wrap; justify-content: center; gap: 10px 14px; padding-block: 16px; font-size: .75rem; }
   .strip-star { font-size: 1rem; }
   .section-space { padding-block: 60px; }
