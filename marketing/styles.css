@@ -407,6 +407,10 @@ h3 {
   font-size: 1.6rem;
 }
 
+.app-preview {
+  padding-block: 64px;
+}
+
 .section-heading {
   display: flex;
   align-items: flex-end;

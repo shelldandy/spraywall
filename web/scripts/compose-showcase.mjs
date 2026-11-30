@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, rename, rm } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rename, rm } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
@@ -14,6 +14,7 @@ const captures = [
 const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const defaultScreenshotsDir = path.join(rootDir, "web/test-results/showcase");
 const defaultOutputPath = path.join(rootDir, "docs/screenshots/showcase.png");
+const marketingImagePath = path.join(rootDir, "marketing/assets/showcase.png");
 
 async function readCapture(directory, capture) {
   const file = path.join(directory, capture.name);
@@ -57,6 +58,7 @@ ${phones.map((phone, index) => `<img class="phone phone-${index}" src="data:imag
 export async function composeShowcase({ screenshotsDir = defaultScreenshotsDir, outputPath = defaultOutputPath } = {}) {
   const images = await Promise.all(captures.map((capture) => readCapture(screenshotsDir, capture)));
   const temporaryPath = `${outputPath}.${randomUUID()}.tmp.png`;
+  const marketingTemporaryPath = `${marketingImagePath}.${randomUUID()}.tmp.png`;
   await mkdir(path.dirname(outputPath), { recursive: true });
 
   const browser = await chromium.launch();
@@ -65,10 +67,13 @@ export async function composeShowcase({ screenshotsDir = defaultScreenshotsDir, 
     await page.setContent(pageMarkup(images));
     await page.evaluate(() => Promise.all(Array.from(document.images, (image) => image.decode())));
     await page.screenshot({ path: temporaryPath, animations: "disabled", omitBackground: true });
+    await copyFile(temporaryPath, marketingTemporaryPath);
     await rename(temporaryPath, outputPath);
+    await rename(marketingTemporaryPath, marketingImagePath);
   } finally {
     await browser.close();
     await rm(temporaryPath, { force: true });
+    await rm(marketingTemporaryPath, { force: true });
   }
   return outputPath;
 }
