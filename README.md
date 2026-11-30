@@ -2,7 +2,11 @@
 
 AI-assisted spray wall route setting and climbing app.
 
-![Spraywall desktop climb view with highlighted holds alongside mobile walls, logbook, and stats screens](docs/screenshots/showcase.png)
+<h2 align="center">Your walls. Your climbs.</h2>
+
+<p align="center">
+  <img src="docs/screenshots/showcase.png" alt="Spraywall desktop climb view with highlighted holds alongside mobile walls, logbook, and stats screens">
+</p>
 
 ## Prerequisites
 
