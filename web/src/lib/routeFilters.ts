@@ -117,6 +117,10 @@ export function sortRoutes<T extends { grade: string | null }>(routes: readonly 
     .map(({ route }) => route);
 }
 
+export function filterAndSortRoutes<T extends Route>(routes: readonly T[], filters: RouteFilters, sort: RouteSort): T[] {
+  return sortRoutes(routes.filter((route) => matchesRouteFilters(route, filters)), sort);
+}
+
 export function matchesRouteFilters(route: Route, filters: RouteFilters): boolean {
   const gradeMatches = isVGradeWithinRange(route.grade, filters.minGrade, filters.maxGrade);
   const styleMatches = routeHasAnyTag(route.tags, filters.tags);

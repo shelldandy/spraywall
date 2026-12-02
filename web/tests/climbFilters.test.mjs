@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { canFlash, deriveProgress, formatCalendarDate, localCalendarDate } from "../src/lib/climbLogs.ts";
-import { hasRouteFilters, hasRouteListParams, loadRouteListState, matchesRouteFilters, parseRouteFilters, parseRouteSort, ROUTE_LIST_KEYS, saveRouteListState, sortRoutes, writeRouteFilters, writeRouteSort } from "../src/lib/routeFilters.ts";
+import { applyCircuit, filterAndSortRoutes, hasRouteFilters, hasRouteListParams, loadRouteListState, matchesRouteFilters, parseRouteFilters, parseRouteSort, ROUTE_LIST_KEYS, saveRouteListState, sortRoutes, writeRouteFilters, writeRouteSort } from "../src/lib/routeFilters.ts";
 
 function route(overrides = {}) {
   return { grade: "V4", tags: ["crimpy"], progress: "not_tried", has_sent: false, rating_average: null, rating_count: 0, ...overrides };
@@ -122,6 +122,19 @@ test("grade sorting is directional, stable for ties, and leaves unknown grades l
   ];
   assert.deepEqual(sortRoutes(routes, "grade_asc").map(({ id }) => id), ["v0", "v2", "new-v4", "old-v4", "unknown", "ungraded"]);
   assert.deepEqual(sortRoutes(routes, "grade_desc").map(({ id }) => id), ["new-v4", "old-v4", "v2", "v0", "unknown", "ungraded"]);
+});
+
+test("filters and sorts climbs in the same order as the climb list", () => {
+  const routes = [
+    route({ id: "v2", grade: "V2", tags: ["crimpy"] }),
+    route({ id: "v5", grade: "V5", tags: ["crimpy"] }),
+    route({ id: "other-style", grade: "V4", tags: ["slabby"] }),
+    route({ id: "outside-range", grade: "V6", tags: ["crimpy"] }),
+    route({ id: "v3", grade: "V3", tags: ["crimpy"] }),
+  ];
+  const params = new URLSearchParams("tag=crimpy&minGrade=V2&maxGrade=V5&sort=grade_desc");
+  const matchingRoutes = filterAndSortRoutes(applyCircuit(routes, ["v3", "v5", "v2", "other-style"]), parseRouteFilters(params), parseRouteSort(params));
+  assert.deepEqual(matchingRoutes.map(({ id }) => id), ["v5", "v3", "v2"]);
 });
 
 test("route sort URL state normalizes valid values and falls back to newest", () => {
