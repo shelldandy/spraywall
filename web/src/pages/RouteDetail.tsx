@@ -13,6 +13,7 @@ import CircuitForm, { CircuitBadge, type CircuitFormValues } from "../components
 import StarRating from "../components/StarRating";
 import { getGradeColorStyle } from "../lib/grades";
 import { parseRouteTags } from "../lib/routeTags";
+import { applyCircuit, filterAndSortRoutes, parseRouteFilters, parseRouteSort } from "../lib/routeFilters";
 import { useAuthStore } from "../lib/store/auth";
 import HoldOverlay from "../components/HoldOverlay";
 import RouteTags from "../components/RouteTags";
@@ -94,6 +95,8 @@ export default function RouteDetailPage() {
   const isLoading = routeQuery.isLoading || wallQuery.isLoading || holdsQuery.isLoading;
   const routes = routesQuery.data ?? [];
   const circuits = circuitsQuery.data ?? [];
+  const routeFilters = parseRouteFilters(params);
+  const routeSort = parseRouteSort(params);
   const createCircuit = useCreateCircuit(wallId);
   const returnToCircuitList = () => {
     createCircuit.reset();
@@ -154,13 +157,25 @@ export default function RouteDetailPage() {
     navigate(`/walls/${wallId}?${search}`);
   };
 
-  const selectedCircuit = circuits.find((circuit) => circuit.id === params.get("circuit"));
+  const selectedCircuit = circuits.find((circuit) => circuit.id === routeFilters.circuit);
   const circuitRouteIds = selectedCircuit?.route_ids ?? [];
   const currentCircuitIndex = circuitRouteIds.indexOf(routeId);
-  const circuitParams = new URLSearchParams(params);
-  const moveCircuit = (offset: number) => {
-    const nextId = circuitRouteIds[currentCircuitIndex + offset];
-    if (nextId) navigate(`/routes/${nextId}?${circuitParams}`);
+  const circuitNavigation = params.get("from") === "circuits" && Boolean(selectedCircuit) && currentCircuitIndex >= 0;
+  const listedRoutes = filterAndSortRoutes(
+    selectedCircuit ? applyCircuit(routes, selectedCircuit.route_ids) : routes,
+    routeFilters,
+    routeSort,
+  );
+  const currentRouteIndex = listedRoutes.findIndex((route) => route.id === routeId);
+  const navigationIndex = circuitNavigation ? currentCircuitIndex : currentRouteIndex;
+  const navigationCount = circuitNavigation ? circuitRouteIds.length : listedRoutes.length;
+  const showClimbNavigation = circuitNavigation || (listedRoutes.length > 1 && currentRouteIndex >= 0);
+  const moveClimb = (offset: number) => {
+    const nextIndex = circuitNavigation
+      ? navigationIndex + offset
+      : (navigationIndex + offset + navigationCount) % navigationCount;
+    const nextId = circuitNavigation ? circuitRouteIds[nextIndex] : listedRoutes[nextIndex]?.id;
+    if (nextId) navigate(`/routes/${nextId}?${new URLSearchParams(params)}`);
   };
   const sendCount = routeData?.send_count ?? 0;
   const ratingSummary = routeData?.rating_average == null
@@ -193,6 +208,15 @@ export default function RouteDetailPage() {
           <span className={styles.side} />
         )}
       </header>
+
+      {showClimbNavigation && <nav className={styles.climbNavigation} aria-label={circuitNavigation ? `${selectedCircuit?.name} circuit navigation` : "Climb navigation"}>
+        <button type="button" className={`btn btn-ghost ${styles.climbNavigationButton}`} aria-label="Previous climb" title="Previous climb" disabled={circuitNavigation && navigationIndex === 0} onClick={() => moveClimb(-1)}>←</button>
+        <div className={styles.navigationInfo}>
+          {circuitNavigation && selectedCircuit && <CircuitBadge circuit={selectedCircuit} />}
+          <span>{navigationIndex + 1} of {navigationCount}</span>
+        </div>
+        <button type="button" className={`btn btn-ghost ${styles.climbNavigationButton}`} aria-label="Next climb" title="Next climb" disabled={circuitNavigation && navigationIndex === navigationCount - 1} onClick={() => moveClimb(1)}>→</button>
+      </nav>}
 
       <main className={`content ${styles.layout}`}>
         <aside className={styles.climbSidebar} aria-label="Available climbs">
@@ -269,12 +293,6 @@ export default function RouteDetailPage() {
                     )}
                   </div>
                 </div>
-                {selectedCircuit && currentCircuitIndex >= 0 && <nav aria-label={`${selectedCircuit.name} circuit navigation`} className={styles.metaActions}>
-                  <button type="button" className="btn btn-ghost" disabled={currentCircuitIndex === 0} onClick={() => moveCircuit(-1)}>‹ Prev</button>
-                  <CircuitBadge circuit={selectedCircuit} />
-                  <span>· {currentCircuitIndex + 1} of {circuitRouteIds.length} ·</span>
-                  <button type="button" className="btn btn-ghost" disabled={currentCircuitIndex === circuitRouteIds.length - 1} onClick={() => moveCircuit(1)}>Next ›</button>
-                </nav>}
                 {routeData?.description && <p className={styles.description}>{routeData.description}</p>}
   
                 {wall?.image ? (

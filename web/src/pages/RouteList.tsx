@@ -9,7 +9,7 @@ import RouteTags from "../components/RouteTags";
 import type { Circuit, Hold, Route } from "../lib/api/types";
 import { getGradeColorStyle, getVGradeRank, uniqueVGrades } from "../lib/grades";
 import { circuitColor } from "../lib/circuitStyle";
-import { applyCircuit, parseRouteFilters, writeRouteFilters, matchesRouteFilters, hasRouteFilters, parseRouteSort, writeRouteSort, sortRoutes, hasRouteListParams, loadRouteListState, ROUTE_LIST_KEYS, saveRouteListState, type ProgressFilter, type RouteFilters, type RouteSort } from "../lib/routeFilters";
+import { applyCircuit, parseRouteFilters, writeRouteFilters, hasRouteFilters, parseRouteSort, writeRouteSort, filterAndSortRoutes, hasRouteListParams, loadRouteListState, ROUTE_LIST_KEYS, saveRouteListState, type ProgressFilter, type RouteFilters, type RouteSort } from "../lib/routeFilters";
 import type { RouteTagId } from "../lib/routeTags";
 import styles from "./RouteList.module.css";
 
@@ -145,7 +145,7 @@ export default function RouteList({
   const circuitRoutes = activeCircuit ? applyCircuit(routes, activeCircuit.route_ids) : routes;
   const usedHoldIds = new Set(routes.flatMap((route) => route.active_hold_ids ?? route.hold_ids));
   const disabledHoldIds = new Set(holds.filter((hold) => !usedHoldIds.has(hold.id)).map((hold) => hold.id));
-  const matchingRoutes = sortRoutes(circuitRoutes.filter((route) => matchesRouteFilters(route, filters)), sort);
+  const matchingRoutes = filterAndSortRoutes(circuitRoutes, filters, sort);
   const hasActiveFilters = hasRouteFilters(filters);
   const activeFiltersCount = activeFilterCount(filters);
   const updateFilters = (next: Partial<typeof filters>) => {
