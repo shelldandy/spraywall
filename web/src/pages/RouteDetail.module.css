@@ -10,31 +10,48 @@
 }
 
 .climbNavigation {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 12px;
-  min-height: 52px;
-  padding: 4px 16px 8px;
+  justify-content: space-between;
+  padding: 8px 4px;
+  pointer-events: none;
 }
 
-.climbNavigationButton {
+button.climbNavigationButton {
   flex: 0 0 48px;
   width: 48px;
-  height: 44px;
+  height: 48px;
   padding: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  box-shadow: 0 1px 8px color-mix(in srgb, #000 35%, transparent);
+  color: var(--accent);
   font-size: 24px;
+  pointer-events: auto;
 }
 
 .navigationInfo {
+  position: absolute;
+  top: 8px;
+  left: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  max-width: calc(100% - 120px);
   min-width: 0;
+  padding: 4px 8px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  box-shadow: 0 1px 8px color-mix(in srgb, #000 35%, transparent);
   color: var(--text-muted);
   font-size: 13px;
   white-space: nowrap;
+  pointer-events: none;
 }
 
 .navigationInfo > span {
@@ -212,6 +229,7 @@
 }
 
 .imageContainer {
+  position: relative;
   display: flex;
   flex: 1 0 0;
   min-height: 280px;
@@ -233,7 +251,6 @@
   align-items: center;
   width: 100%;
   min-height: 0;
-  margin: 8px 0 12px;
   border-radius: var(--radius);
   background: var(--bg-muted);
   color: var(--text-faint);

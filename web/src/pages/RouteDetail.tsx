@@ -209,15 +209,6 @@ export default function RouteDetailPage() {
         )}
       </header>
 
-      {showClimbNavigation && <nav className={styles.climbNavigation} aria-label={circuitNavigation ? `${selectedCircuit?.name} circuit navigation` : "Climb navigation"}>
-        <button type="button" className={`btn btn-ghost ${styles.climbNavigationButton}`} aria-label="Previous climb" title="Previous climb" disabled={circuitNavigation && navigationIndex === 0} onClick={() => moveClimb(-1)}>←</button>
-        <div className={styles.navigationInfo}>
-          {circuitNavigation && selectedCircuit && <CircuitBadge circuit={selectedCircuit} />}
-          <span>{navigationIndex + 1} of {navigationCount}</span>
-        </div>
-        <button type="button" className={`btn btn-ghost ${styles.climbNavigationButton}`} aria-label="Next climb" title="Next climb" disabled={circuitNavigation && navigationIndex === navigationCount - 1} onClick={() => moveClimb(1)}>→</button>
-      </nav>}
-
       <main className={`content ${styles.layout}`}>
         <aside className={styles.climbSidebar} aria-label="Available climbs">
           <h2 className={styles.sidebarTitle}>Climbs</h2>
@@ -295,8 +286,8 @@ export default function RouteDetailPage() {
                 </div>
                 {routeData?.description && <p className={styles.description}>{routeData.description}</p>}
   
-                {wall?.image ? (
-                  <div className={styles.imageContainer}>
+                <div className={styles.imageContainer}>
+                  {wall?.image ? (
                     <WallImage src={wall.image.image_url} fitContainer>
                       {routeHolds.length > 0 && (
                         <HoldOverlay
@@ -308,10 +299,18 @@ export default function RouteDetailPage() {
                         />
                       )}
                     </WallImage>
-                  </div>
-                ) : (
-                  <div className={styles.noImage}>No wall image</div>
-                )}
+                  ) : (
+                    <div className={styles.noImage}>No wall image</div>
+                  )}
+                  {showClimbNavigation && <nav className={styles.climbNavigation} aria-label={circuitNavigation ? `${selectedCircuit?.name} circuit navigation` : "Climb navigation"}>
+                    <button type="button" className={`btn btn-ghost ${styles.climbNavigationButton}`} aria-label="Previous climb" title="Previous climb" disabled={circuitNavigation && navigationIndex === 0} onClick={() => moveClimb(-1)}>←</button>
+                    <div className={styles.navigationInfo}>
+                      {circuitNavigation && selectedCircuit && <CircuitBadge circuit={selectedCircuit} />}
+                      <span>{navigationIndex + 1} of {navigationCount}</span>
+                    </div>
+                    <button type="button" className={`btn btn-ghost ${styles.climbNavigationButton}`} aria-label="Next climb" title="Next climb" disabled={circuitNavigation && navigationIndex === navigationCount - 1} onClick={() => moveClimb(1)}>→</button>
+                  </nav>}
+                </div>
               </div>
 
               <section className={styles.activitySection} aria-label="Activity">
