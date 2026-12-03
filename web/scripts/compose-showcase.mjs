@@ -56,7 +56,8 @@ ${phones.map((phone, index) => `<img class="phone phone-${index}" src="data:imag
 }
 
 export async function composeShowcase({ screenshotsDir = defaultScreenshotsDir, outputPath = defaultOutputPath } = {}) {
-  const images = await Promise.all(captures.map((capture) => readCapture(screenshotsDir, capture)));
+  const images = [];
+  for (const capture of captures) images.push(await readCapture(screenshotsDir, capture));
   const temporaryPath = `${outputPath}.${randomUUID()}.tmp.png`;
   const marketingTemporaryPath = `${marketingImagePath}.${randomUUID()}.tmp.png`;
   await mkdir(path.dirname(outputPath), { recursive: true });
