@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.6.0](https://github.com/shelldandy/spraywall/compare/v1.5.0...v1.6.0) (2026-12-03)
+
+
+### Features
+
+* add climb navigation arrows ([#75](https://github.com/shelldandy/spraywall/issues/75)) ([746aa3a](https://github.com/shelldandy/spraywall/commit/746aa3a45dae4ec79f78456e93c05a70d2c688f2))
+* add regeneratable README screenshot showcase ([#72](https://github.com/shelldandy/spraywall/issues/72)) ([7bd689e](https://github.com/shelldandy/spraywall/commit/7bd689ecd8c1a1f02e04c804d5c4788c33069328))
+
+
+### Bug Fixes
+
+* deterministic missing-screenshot error in compose-showcase ([#76](https://github.com/shelldandy/spraywall/issues/76)) ([99e0b95](https://github.com/shelldandy/spraywall/commit/99e0b95deb139fc9fd7976e6baca25c2e0802ed8))
+* read showcase captures in order so missing-file errors are deterministic ([99e0b95](https://github.com/shelldandy/spraywall/commit/99e0b95deb139fc9fd7976e6baca25c2e0802ed8))
+
 ## [1.5.0](https://github.com/shelldandy/spraywall/compare/v1.4.0...v1.5.0) (2026-11-25)
 
 
