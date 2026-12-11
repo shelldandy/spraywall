@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.1](https://github.com/shelldandy/spraywall/compare/v1.6.0...v1.6.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* keep canonical UUIDs valid in hold_roles repair migration ([#78](https://github.com/shelldandy/spraywall/issues/78)) ([0dd8631](https://github.com/shelldandy/spraywall/commit/0dd863174029346ca7311674e5f7282c6049e866))
+
 ## [1.6.0](https://github.com/shelldandy/spraywall/compare/v1.5.0...v1.6.0) (2026-12-03)
 
 
