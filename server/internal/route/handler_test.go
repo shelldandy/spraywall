@@ -312,6 +312,8 @@ func TestRouteHoldRolesAreValidatedOnCreateAndUpdate(t *testing.T) {
 		t.Fatalf("create with valid roles: %d %s", created.Code, created.Body)
 	}
 	roleSpellings := []string{
+		e.holdIDs[0].String(),
+		strings.ToUpper(e.holdIDs[0].String()),
 		strings.ReplaceAll(e.holdIDs[0].String(), "-", ""),
 		"{" + e.holdIDs[0].String() + "}",
 		"urn:uuid:" + e.holdIDs[0].String(),
@@ -409,6 +411,12 @@ VALUES($1,(SELECT id FROM wall_images WHERE wall_id=$1 LIMIT 1),$2,'Invalid lega
 		var repairedRoles []byte
 		if err := e.pool.QueryRow(context.Background(), `SELECT hold_roles FROM routes WHERE id=$1`, uuid.MustParse(routeID)).Scan(&repairedRoles); err != nil {
 			t.Fatal(err)
+		}
+		if repairedRoles == nil {
+			// The repair migration NULLs malformed roles; a valid spelling landing here means
+			// its UUID form stopped matching the migration's pattern.
+			t.Errorf("valid UUID role %q was NULLed by the repair migration", roleSpellings[i])
+			continue
 		}
 		var saved map[string][]string
 		if err := json.Unmarshal(repairedRoles, &saved); err != nil {
