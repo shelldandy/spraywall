@@ -1,6 +1,5 @@
-import { useRef, type PointerEvent as ReactPointerEvent } from "react";
-
-export type TapPoint = { x: number; y: number };
+import { useEffect, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { createTapTracker, type TapPoint } from "../tapTracker";
 
 type TapHandlers<T extends Element> = {
   onPointerDown: (event: ReactPointerEvent<T>) => void;
@@ -10,37 +9,16 @@ type TapHandlers<T extends Element> = {
 };
 
 export function useTap<T extends Element>(onTap: (point: TapPoint) => void): TapHandlers<T> {
-  const start = useRef<{ pointerId: number; x: number; y: number } | null>(null);
+  const [tracker] = useState(() => createTapTracker(window));
+  useEffect(() => tracker.cancel, [tracker]);
 
   return {
-    onPointerDown(event) {
-      if (!event.isPrimary) {
-        start.current = null;
-        return;
-      }
-      if (event.button !== 0) return;
-      start.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
-    },
-    onPointerMove(event) {
-      const pointer = start.current;
-      if (pointer?.pointerId === event.pointerId && Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) > 10) {
-        start.current = null;
-      }
-    },
+    onPointerDown: tracker.down,
+    onPointerMove: tracker.move,
     onPointerUp(event) {
-      const pointer = start.current;
-      start.current = null;
-      if (
-        pointer?.pointerId === event.pointerId &&
-        event.isPrimary &&
-        event.button === 0 &&
-        Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) <= 10
-      ) {
-        onTap({ x: event.clientX, y: event.clientY });
-      }
+      const point = tracker.up(event);
+      if (point) onTap(point);
     },
-    onPointerCancel(event) {
-      if (start.current?.pointerId === event.pointerId) start.current = null;
-    },
+    onPointerCancel: tracker.cancel,
   };
 }
