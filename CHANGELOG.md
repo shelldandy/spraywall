@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.6.1](https://github.com/shelldandy/spraywall/compare/v1.6.0...v1.6.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* keep canonical UUIDs valid in hold_roles repair migration ([#78](https://github.com/shelldandy/spraywall/issues/78)) ([0dd8631](https://github.com/shelldandy/spraywall/commit/0dd863174029346ca7311674e5f7282c6049e866))
+* make small holds selectable in reset review on Firefox Android ([#81](https://github.com/shelldandy/spraywall/issues/81)) ([e03b517](https://github.com/shelldandy/spraywall/commit/e03b517d6eb11cc040430186ca5300cef3d4eb8e))
+* restore hold contours in partial resets ([#83](https://github.com/shelldandy/spraywall/issues/83)) ([81ca2f4](https://github.com/shelldandy/spraywall/commit/81ca2f4995b8310f58ef9e380ec6ccc0f248a76e))
+
 ## [1.6.0](https://github.com/shelldandy/spraywall/compare/v1.5.0...v1.6.0) (2026-12-03)
 
 
