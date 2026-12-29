@@ -18,6 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 sam = [
+    "torch<2.16",  # SAM 2 uses torch.jit.script, removed in 2.16
     "sam-2 @ git+https://github.com/facebookresearch/sam2.git@2b90b9f5ceec907a1c18123530e92e794ad901a4",
 ]
 modal = [

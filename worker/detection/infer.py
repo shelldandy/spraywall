@@ -86,15 +86,10 @@ def detect_holds(image_path: str) -> list[dict]:
 
     if SAM_ENABLED and img_w > 0 and img_h > 0 and needs_seg:
         try:
-            needs_seg = segment_holds(image_path, needs_seg, img_w, img_h)
+            # Updates the hold dicts in place; holds SAM cannot outline keep their box.
+            segment_holds(image_path, needs_seg, img_w, img_h)
             polygons_produced = sum(1 for h in needs_seg if h["polygon"] is not None)
             logger.info("SAM produced %d polygons", polygons_produced)
-            # Merge back
-            seg_idx = 0
-            for i, h in enumerate(holds):
-                if h["polygon"] is None and seg_idx < len(needs_seg):
-                    holds[i] = needs_seg[seg_idx]
-                    seg_idx += 1
         except Exception:
             logger.exception("SAM segmentation failed")
 

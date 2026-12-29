@@ -29,7 +29,10 @@ image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("git", "libgl1", "libglib2.0-0")
     .pip_install(
-        "ultralytics>=8.1",
+        # Keep in step with constraints.txt; SAM 2 does not work with torch 2.16.
+        "torch==2.15.0",
+        "torchvision==0.29.2",
+        "ultralytics==8.4.230",
         "opencv-python-headless>=4.8",
         "huggingface_hub",
     )
