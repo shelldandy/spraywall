@@ -9,16 +9,17 @@ RUN apt-get update && \
 
 # "cpu" installs CPU-only torch wheels (much smaller image); "cuda" uses the default PyPI build.
 ARG TORCH_VARIANT=cpu
+COPY constraints.txt .
 RUN if [ "$TORCH_VARIANT" = "cpu" ]; then \
-        pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu; \
+        pip install --no-cache-dir -c constraints.txt torch torchvision --index-url https://download.pytorch.org/whl/cpu; \
     fi
 
 COPY pyproject.toml .
 ARG INSTALL_SAM=true
 ARG INSTALL_MODAL=false
-RUN pip install --no-cache-dir . && \
-    if [ "$INSTALL_SAM" = "true" ]; then SAM2_BUILD_CUDA=0 pip install --no-cache-dir ".[sam]"; fi && \
-    if [ "$INSTALL_MODAL" = "true" ]; then pip install --no-cache-dir ".[modal]"; fi
+RUN pip install --no-cache-dir -c constraints.txt . && \
+    if [ "$INSTALL_SAM" = "true" ]; then SAM2_BUILD_CUDA=0 pip install --no-cache-dir -c constraints.txt ".[sam]"; fi && \
+    if [ "$INSTALL_MODAL" = "true" ]; then pip install --no-cache-dir -c constraints.txt ".[modal]"; fi
 
 # Bake the detection model into the image so first start works offline.
 RUN python -c "\
@@ -34,6 +35,9 @@ RUN if [ "$INSTALL_SAM" = "true" ]; then \
     fi
 
 COPY . .
+
+# Detection falls back to boxes when SAM fails, so fail the build instead of shipping that.
+RUN if [ "$INSTALL_SAM" = "true" ]; then python -m scripts.smoke_sam; fi
 
 RUN chmod +x entrypoint.sh
 
